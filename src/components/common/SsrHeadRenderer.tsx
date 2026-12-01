@@ -166,9 +166,11 @@ export function parseHtmlSnippets(html: string): ParsedHtmlElement[] {
 export function SsrHtmlRenderer({
   html,
   location = "head",
+  nonce,
 }: {
   html?: string;
   location?: "head" | "body" | "footer";
+  nonce?: string;
 }) {
   if (!html || !html.trim()) return null;
 
@@ -179,6 +181,7 @@ export function SsrHtmlRenderer({
     <>
       {elements.map((el, index) => {
         const key = `ssr-${location}-${el.tag}-${index}`;
+        const effectiveNonce = el.attrs.nonce || nonce;
 
         if (el.tag === "meta") {
           return <meta key={key} {...el.attrs} />;
@@ -191,6 +194,7 @@ export function SsrHtmlRenderer({
             <script
               key={key}
               {...el.attrs}
+              {...(effectiveNonce ? { nonce: effectiveNonce } : {})}
               dangerouslySetInnerHTML={
                 el.content ? { __html: el.content } : undefined
               }
@@ -202,6 +206,7 @@ export function SsrHtmlRenderer({
             <style
               key={key}
               {...el.attrs}
+              {...(effectiveNonce ? { nonce: effectiveNonce } : {})}
               dangerouslySetInnerHTML={
                 el.content ? { __html: el.content } : undefined
               }
@@ -238,6 +243,12 @@ export function SsrHtmlRenderer({
 /**
  * Default export as SsrHeadRenderer for backwards compatibility
  */
-export default function SsrHeadRenderer({ html }: { html?: string }) {
-  return <SsrHtmlRenderer html={html} location="head" />;
+export default function SsrHeadRenderer({
+  html,
+  nonce,
+}: {
+  html?: string;
+  nonce?: string;
+}) {
+  return <SsrHtmlRenderer html={html} location="head" nonce={nonce} />;
 }

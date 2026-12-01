@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Geist, Geist_Mono, Google_Sans, Amethysta } from "next/font/google";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") || undefined;
  {/* const settings = await api.getSettings().catch(() => null);*/}
 const settings = await getServerSettings().catch((error) => {
   console.error("[RootLayout] Settings fetch failed:", error);
@@ -60,16 +62,16 @@ const settings = await getServerSettings().catch((error) => {
     >
       <head>
         {/* Dynamic SSR Head Tags (Google/Bing/Other verification meta tags, custom head scripts, link tags) */}
-        <SsrHeadRenderer html={headScripts} />
+        <SsrHeadRenderer html={headScripts} nonce={nonce} />
       </head>
       <body className="min-h-full flex flex-col overflow-x-hidden">
         {/* Dynamic SSR Body Scripts (e.g. GTM noscript iframe, top-of-body scripts) */}
-        {bodyScripts && <SsrHtmlRenderer html={bodyScripts} location="body" />}
+        {bodyScripts && <SsrHtmlRenderer html={bodyScripts} location="body" nonce={nonce} />}
         <Navbar />
         {children}
         <Footer />
         {/* Dynamic SSR Footer Scripts (e.g. live chat widgets, analytics, conversion scripts) */}
-        {footerScripts && <SsrHtmlRenderer html={footerScripts} location="footer" />}
+        {footerScripts && <SsrHtmlRenderer html={footerScripts} location="footer" nonce={nonce} />}
       </body>
     </html>
   );

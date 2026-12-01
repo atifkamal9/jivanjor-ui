@@ -438,3 +438,38 @@ div[data-youtube-video] iframe {
   color: #ff0009;
   text-decoration: underline;
 }
+
+/* Admin shell layout & animations (moved from inline <style> tags for strict CSP) */
+body:has(#admin-root) #main-landing-header,
+body:has(#admin-root) footer {
+  display: none !important;
+}
+
+body:has(#admin-root) {
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 100vh !important;
+  background-color: var(--surface) !important;
+}
+
+html.dark body:has(#admin-root) {
+  background-color: #09090b !important;
+}
+
+@keyframes loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes slideIn {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}

@@ -2,6 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
+const API_SECURITY_HEADERS = {
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+};
+
+const PUBLIC_GET_HEADERS = {
+  ...API_SECURITY_HEADERS,
+  "Cache-Control": "public, max-age=300, s-maxage=600",
+};
+
+const PRIVATE_NO_STORE_HEADERS = {
+  ...API_SECURITY_HEADERS,
+  "Cache-Control": "private, no-store",
+};
+
 const DATA_FILE_PATH = path.join(process.cwd(), "src", "data", "pincodes.json");
 
 export interface PinCodeItem {
@@ -63,17 +79,20 @@ export async function GET(req: NextRequest) {
     if (pin) {
       const cleanPin = pin.trim().replace(/\D/g, "");
       if (cleanPin.length === 6 && fileData.data[cleanPin]) {
-        return NextResponse.json({
-          status: "success",
-          data: {
-            pinCode: cleanPin,
-            ...fileData.data[cleanPin],
+        return NextResponse.json(
+          {
+            status: "success",
+            data: {
+              pinCode: cleanPin,
+              ...fileData.data[cleanPin],
+            },
           },
-        });
+          { headers: PUBLIC_GET_HEADERS }
+        );
       }
       return NextResponse.json(
         { status: "fail", message: `PIN code ${pin} not found in database` },
-        { status: 404 }
+        { status: 404, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
@@ -100,20 +119,23 @@ export async function GET(req: NextRequest) {
     const startIndex = (page - 1) * limit;
     const paginatedRecords = entries.slice(startIndex, startIndex + limit);
 
-    return NextResponse.json({
-      status: "success",
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      updatedAt: fileData.updatedAt,
-      records: paginatedRecords,
-    });
+    return NextResponse.json(
+      {
+        status: "success",
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        updatedAt: fileData.updatedAt,
+        records: paginatedRecords,
+      },
+      { headers: PUBLIC_GET_HEADERS }
+    );
   } catch (err: any) {
     console.error("GET /api/pincodes Error:", err);
     return NextResponse.json(
       { status: "error", message: "Failed to fetch PIN code data" },
-      { status: 500 }
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
     );
   }
 }
@@ -130,7 +152,7 @@ export async function POST(req: NextRequest) {
     if (!Array.isArray(records)) {
       return NextResponse.json(
         { status: "fail", message: "Invalid payload. Expected 'records' array." },
-        { status: 400 }
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
@@ -178,21 +200,24 @@ export async function POST(req: NextRequest) {
     if (!success) {
       return NextResponse.json(
         { status: "error", message: "Failed to save PIN code dataset to storage" },
-        { status: 500 }
+        { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
-    return NextResponse.json({
-      status: "success",
-      count,
-      updatedAt,
-      message: `Successfully replaced PIN code database with ${count} records.`,
-    });
+    return NextResponse.json(
+      {
+        status: "success",
+        count,
+        updatedAt,
+        message: `Successfully replaced PIN code database with ${count} records.`,
+      },
+      { headers: PRIVATE_NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     console.error("POST /api/pincodes Error:", err);
     return NextResponse.json(
       { status: "error", message: err?.message || "Failed to replace PIN code dataset" },
-      { status: 500 }
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
     );
   }
 }

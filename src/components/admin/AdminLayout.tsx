@@ -720,14 +720,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </button>
             </div>
           </div>
-          <style dangerouslySetInnerHTML={{
-            __html: `
-              @keyframes slideIn {
-                0% { transform: translateX(-100%); }
-                100% { transform: translateX(0); }
-              }
-            `
-          }} />
         </div>
       )}
 

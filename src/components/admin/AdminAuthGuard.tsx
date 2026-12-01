@@ -115,16 +115,6 @@ export default function AdminAuthGuard({ children }: { children: React.ReactNode
             Verifying secure session...
           </p>
         </div>
-        
-        {/* Custom tailwind keyframe inline animations style block */}
-        <style dangerouslySetInnerHTML={{
-          __html: `
-            @keyframes loading {
-              0% { transform: translateX(-100%); }
-              100% { transform: translateX(200%); }
-            }
-          `
-        }} />
       </div>
     );
   }
