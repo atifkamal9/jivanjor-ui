@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import { getAuthToken } from "./auth";
 
 export interface User {
@@ -748,7 +748,7 @@ export const api = {
     if (bucket) formData.append("bucket", bucket);
 
     const res = await client.post("/upload", formData, {
-      timeout: 120000,
+      timeout: 300000,
     });
     return res.data?.data;
   },

@@ -21,6 +21,14 @@ const STATIC_CONNECT_ORIGINS = [
   "https://zdbomxhhjijzorcmcfee.storage.supabase.co",
 ];
 
+const STATIC_MEDIA_ORIGINS = [
+  "https://www.jivanjor.com",
+  "https://jivanjor.com",
+  "https://uat.jivanjor.com",
+  "https://jivanjor.vercel.app",
+  "https://zdbomxhhjijzorcmcfee.storage.supabase.co",
+];
+
 function extractOrigin(urlValue?: string): string | null {
   if (!urlValue) return null;
   try {
@@ -61,11 +69,16 @@ export function proxy(request: NextRequest) {
       process.env.NEXT_PUBLIC_API_URL ||
       "https://jivanjor-server.onrender.com/api"
   );
+  const mediaOrigin = extractOrigin(
+    process.env.MEDIA_PUBLIC_BASE_URL ||
+      process.env.NEXT_PUBLIC_MEDIA_BASE_URL
+  );
 
   const connectOrigins = new Set<string>([
     "'self'",
     ...STATIC_CONNECT_ORIGINS,
     ...(apiOrigin ? [apiOrigin] : []),
+    ...(mediaOrigin ? [mediaOrigin] : []),
     ...parseExtraOrigins(process.env.CSP_EXTRA_CONNECT_ORIGINS),
   ]);
 
@@ -75,7 +88,17 @@ export function proxy(request: NextRequest) {
     "blob:",
     "data:",
     ...STATIC_IMG_ORIGINS,
+    ...(apiOrigin ? [apiOrigin] : []),
+    ...(mediaOrigin ? [mediaOrigin] : []),
     ...parseExtraOrigins(process.env.CSP_EXTRA_IMG_ORIGINS),
+  ]);
+  const mediaOrigins = new Set<string>([
+    "'self'",
+    "blob:",
+    ...STATIC_MEDIA_ORIGINS,
+    ...(apiOrigin ? [apiOrigin] : []),
+    ...(mediaOrigin ? [mediaOrigin] : []),
+    ...parseExtraOrigins(process.env.CSP_EXTRA_MEDIA_ORIGINS),
   ]);
 
   const formActionOrigins = new Set<string>([
@@ -99,7 +122,7 @@ export function proxy(request: NextRequest) {
     "font-src 'self' https://fonts.gstatic.com",
     `connect-src ${Array.from(connectOrigins).join(" ")}`,
     "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.googletagmanager.com",
-    "media-src 'self' https://zdbomxhhjijzorcmcfee.storage.supabase.co",
+    `media-src ${Array.from(mediaOrigins).join(" ")}`,
     "object-src 'none'",
     "base-uri 'self'",
     `form-action ${Array.from(formActionOrigins).join(" ")}`,
@@ -138,7 +161,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|_next/static|_next/image|favicon\\.ico|favicon\\.svg|favicon-96x96\\.png|apple-touch-icon\\.png|web-app-manifest-192x192\\.png|web-app-manifest-512x512\\.png|site\\.webmanifest|sitemap\\.xml|robots\\.txt|images/).*)",
+        "/((?!api|_next/static|_next/image|favicon\\.ico|favicon\\.svg|favicon-96x96\\.png|apple-touch-icon\\.png|web-app-manifest-192x192\\.png|web-app-manifest-512x512\\.png|site\\.webmanifest|sitemap\\.xml|robots\\.txt|images/|media/).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
