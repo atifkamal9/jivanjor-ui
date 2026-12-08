@@ -1,5 +1,40 @@
 import type { NextConfig } from "next";
 
+function resolveBackendRewriteTarget(): string {
+  const apiUrl = process.env.API_URL?.trim();
+  const publicApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const defaultUrl = "https://jivanjor-server.onrender.com/api";
+
+  const isAbsoluteHttpUrl = (value: string): boolean => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+
+  if (apiUrl) {
+    if (!isAbsoluteHttpUrl(apiUrl)) {
+      throw new Error(
+        `Invalid API_URL "${apiUrl}": rewrite destination must be an absolute http(s) URL, not a relative path.`
+      );
+    }
+    return apiUrl.replace(/\/+$/, "");
+  }
+
+  if (publicApiUrl) {
+    if (!isAbsoluteHttpUrl(publicApiUrl)) {
+      throw new Error(
+        `Cannot rewrite /api/:path* to relative NEXT_PUBLIC_API_URL "${publicApiUrl}". Set an absolute server-side API_URL (e.g. http://127.0.0.1:5200/api) when building and running Next.js.`
+      );
+    }
+    return publicApiUrl.replace(/\/+$/, "");
+  }
+
+  return defaultUrl;
+}
+
 const nextConfig: NextConfig = {
 	
   /* config options here */
@@ -41,14 +76,11 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    const backendUrl =
-      process.env.API_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://jivanjor-server.onrender.com/api";
+    const backendUrl = resolveBackendRewriteTarget();
     return [
       {
         source: "/api/:path*",
-        destination: `${backendUrl.replace(/\/+$/, "")}/:path*`,
+        destination: `${backendUrl}/:path*`,
       },
     ];
   },
